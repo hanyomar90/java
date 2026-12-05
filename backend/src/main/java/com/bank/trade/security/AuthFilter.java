@@ -7,7 +7,7 @@ import jakarta.ws.rs.core.Response;
 import org.jboss.resteasy.reactive.server.ServerRequestFilter;
 import java.util.Map;
 
-/** Resolves the bearer token on every /api call except sign-in. */
+/** Resolves the bearer token on every /api call except sign-in and the public theme. */
 public class AuthFilter {
     @Inject SessionStore store;
     @Inject CurrentUser currentUser;
@@ -15,7 +15,8 @@ public class AuthFilter {
     @ServerRequestFilter
     public Response filter(ContainerRequestContext ctx) {
         String path = ctx.getUriInfo().getPath();
-        if (!path.startsWith("/api") || path.startsWith("/api/auth/login") || path.startsWith("/api/auth/demo-users")) {
+        if (!path.startsWith("/api") || path.startsWith("/api/auth/login") || path.startsWith("/api/auth/demo-users")
+                || path.equals("/api/branding") || path.startsWith("/api/branding/")) {
             return null;
         }
         String header = ctx.getHeaderString("Authorization");

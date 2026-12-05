@@ -6,6 +6,7 @@ Capital Market and Fees Management, ending on **PAPSS** or **SWIFT** by routing 
 
 - Functional specification: [docs/01-functional-specification.md](docs/01-functional-specification.md)
 - Design, design review, usability walkthrough and database tests: [docs/02-design-and-review.md](docs/02-design-and-review.md)
+- White-label design system (components, theming, RTL): [docs/03-design-system.md](docs/03-design-system.md), live at `/design-system`
 - Screenshots: [docs/screenshots](docs/screenshots)
 
 | Part | Tech |
@@ -57,7 +58,7 @@ the allowed list; account `0010099900001` is closed.
 ## Tests
 
 ```bash
-cd backend && mvn test                  # 14 tests, needs PostgreSQL database trade_test (user trade)
+cd backend && mvn test                  # 24 tests, needs PostgreSQL database trade_test (user trade)
 scripts/api-smoke.sh http://localhost:8080          # every flow and role through the API
 NODE_PATH=$(npm root -g) node e2e/walkthrough.cjs   # browser cycle with screenshots (Playwright)
 ```

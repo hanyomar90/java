@@ -1,7 +1,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { GtBrandLockup, GtLangSwitch } from '../ds';
 import { AuthService } from '../core/auth.service';
 import { errorText } from '../core/http';
 import { ROLE_LABEL } from '../core/labels';
@@ -11,11 +12,12 @@ interface DemoUser { username: string; displayName: string; roles: string; branc
 
 @Component({
   selector: 'tp-login',
-  imports: [FormsModule],
+  imports: [FormsModule, GtBrandLockup, GtLangSwitch, RouterLink],
   template: `
     <div class="login">
       <section class="login-card card">
-        <div class="brand dark"><span class="logo">TP</span><div><b>Trade Portal</b><small>Trade finance and cross-border payments</small></div></div>
+        <div class="login-brand"><gt-brand-lockup /><gt-lang-switch /></div>
+        <p class="hint">Trade finance and cross-border payments</p>
         @if (notice()) { <p class="note warn">{{ notice() }}</p> }
         <form (ngSubmit)="signIn()" class="stack">
           <label class="field"><span>User name</span><input name="u" [(ngModel)]="username" autocomplete="username" required autofocus /></label>
@@ -23,6 +25,7 @@ interface DemoUser { username: string; displayName: string; roles: string; branc
           <label class="field"><span>One-time code</span><input name="otp" [(ngModel)]="otp" inputmode="numeric" placeholder="6 digits from your authenticator app" /></label>
           @if (error()) { <p class="note bad" role="alert">{{ error() }}</p> }
           <button class="btn primary wide" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
+          <p class="hint"><a routerLink="/design-system">See the design system</a></p>
           <p class="hint">Production sign-in uses Keycloak with LDAP and an authenticator app. In this demo any code is accepted.</p>
         </form>
       </section>
