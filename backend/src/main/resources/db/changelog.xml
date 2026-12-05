@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Portable schema for PostgreSQL, Oracle, MySQL and SQL Server.
+  Rules: only Liquibase generic types, no engine-specific SQL, identifiers under 30 characters,
+  and no reserved words (no COMMENT, NUMBER, USER, UID, SIZE, LEVEL as column names).
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <property name="money" value="DECIMAL(19,4)"/>
+  <property name="rate" value="DECIMAL(19,8)"/>
+
+  <changeSet id="001-schema" author="trade-portal">
+    <createTable tableName="app_user">
+      <column name="username" type="VARCHAR(50)"><constraints primaryKey="true" primaryKeyName="pk_app_user"/></column>
+      <column name="display_name" type="VARCHAR(100)"><constraints nullable="false"/></column>
+      <column name="roles" type="VARCHAR(200)"><constraints nullable="false"/></column>
+      <column name="branch_code" type="VARCHAR(10)"/>
+      <column name="password_hash" type="VARCHAR(100)"><constraints nullable="false"/></column>
+    </createTable>
+
+    <createTable tableName="bank_directory">
+      <column name="bic" type="VARCHAR(11)"><constraints primaryKey="true" primaryKeyName="pk_bank_directory"/></column>
+      <column name="bank_name" type="VARCHAR(140)"><constraints nullable="false"/></column>
+      <column name="country" type="VARCHAR(2)"><constraints nullable="false"/></column>
+      <column name="region" type="VARCHAR(20)"><constraints nullable="false"/></column>
+      <column name="papss_participant" type="BOOLEAN"><constraints nullable="false"/></column>
+      <column name="allowed" type="BOOLEAN"><constraints nullable="false"/></column>
+    </createTable>
+
+    <createTable tableName="customer_account">
+      <column name="account_no" type="VARCHAR(34)"><constraints primaryKey="true" primaryKeyName="pk_customer_account"/></column>
+      <column name="customer_name" type="VARCHAR(140)"><constraints nullable="false"/></column>
+      <column name="cif" type="VARCHAR(20)"><constraints nullable="false"/></column>
+      <column name="branch_code" type="VARCHAR(10)"><constraints nullable="false"/></column>
+      <column name="currency" type="VARCHAR(3)"><constraints nullable="false"/></column>
+      <column name="balance" type="${money}"><constraints nullable="false"/></column>
+      <column name="held_amount" type="${money}"><constraints nullable="false"/></column>
+      <column name="account_status" type="VARCHAR(20)"><constraints nullable="false"/></column>
+    </createTable>
+
+    <createTable tableName="trade_request">
+      <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="pk_trade_request"/></column>
+      <column name="reference" type="VARCHAR(30)"/>
+      <column name="product" type="VARCHAR(30)"><constraints nullable="false"/></column>
+      <column name="event_type" type="VARCHAR(30)"><constraints nullable="false"/></column>
+      <column name="direction" type="VARCHAR(10)"><constraints nullable="false"/></column>
+      <column name="status" type="VARCHAR(30)"><constraints nullable="false"/></column>
+      <column name="branch_code" type="VARCHAR(10)"/>
+      <column name="txn_type" type="VARCHAR(10)"/>
+      <column name="customer_name" type="VARCHAR(140)"/>
+      <column name="customer_cif" type="VARCHAR(20)"/>
+      <column name="debit_account" type="VARCHAR(34)"/>
+      <column name="account_currency" type="VARCHAR(3)"/>
+      <column name="cpty_name" type="VARCHAR(140)"/>
+      <column name="cpty_country" type="VARCHAR(2)"/>
+      <column name="cpty_account" type="VARCHAR(34)"/>
+      <column name="cpty_bank_bic" type="VARCHAR(11)"/>
+      <column name="cpty_bank_name" type="VARCHAR(140)"/>
+      <column name="amount" type="${money}"><constraints nullable="false"/></column>
+      <column name="currency" type="VARCHAR(3)"><constraints nullable="false"/></column>
+      <column name="route" type="VARCHAR(10)"/>
+      <column name="route_reason" type="VARCHAR(300)"/>
+      <column name="message_type" type="VARCHAR(30)"/>
+      <column name="fee_amount" type="${money}"/>
+      <column name="fee_currency" type="VARCHAR(3)"/>
+      <column name="hold_amount" type="${money}"/>
+      <column name="screening_status" type="VARCHAR(20)"/>
+      <column name="screening_engine" type="VARCHAR(30)"/>
+      <column name="screening_note" type="VARCHAR(300)"/>
+      <column name="screened_at" type="TIMESTAMP"/>
+      <column name="integrity_hash" type="VARCHAR(64)"/>
+      <column name="fx_rate" type="${rate}"/>
+      <column name="fx_source" type="VARCHAR(30)"/>
+      <column name="debit_amount" type="${money}"/>
+      <column name="end_to_end_id" type="VARCHAR(35)"/>
+      <column name="uetr" type="VARCHAR(36)"/>
+      <column name="network_ref" type="VARCHAR(40)"/>
+      <column name="details" type="CLOB"/>
+      <column name="created_by" type="VARCHAR(50)"><constraints nullable="false"/></column>
+      <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+      <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+      <column name="submitted_at" type="TIMESTAMP"/>
+      <column name="row_version" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+    </createTable>
+    <createIndex tableName="trade_request" indexName="ix_trade_request_status"><column name="status"/></createIndex>
+    <createIndex tableName="trade_request" indexName="ix_trade_request_branch"><column name="branch_code"/></createIndex>
+    <addUniqueConstraint tableName="trade_request" columnNames="reference" constraintName="uq_trade_request_ref"/>
+
+    <createTable tableName="workflow_action">
+      <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="pk_workflow_action"/></column>
+      <column name="request_id" type="BIGINT"><constraints nullable="false" foreignKeyName="fk_action_request" references="trade_request(id)"/></column>
+      <column name="actor" type="VARCHAR(50)"><constraints nullable="false"/></column>
+      <column name="actor_role" type="VARCHAR(30)"><constraints nullable="false"/></column>
+      <column name="action_code" type="VARCHAR(30)"><constraints nullable="false"/></column>
+      <column name="from_status" type="VARCHAR(30)"/>
+      <column name="to_status" type="VARCHAR(30)"/>
+      <column name="action_comment" type="VARCHAR(1000)"/>
+      <column name="hash_seen" type="VARCHAR(64)"/>
+      <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+    </createTable>
+    <createIndex tableName="workflow_action" indexName="ix_workflow_action_req"><column name="request_id"/></createIndex>
+
+    <createTable tableName="fx_deal">
+      <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="pk_fx_deal"/></column>
+      <column name="reference" type="VARCHAR(30)"/>
+      <column name="request_id" type="BIGINT"><constraints nullable="false" foreignKeyName="fk_fx_request" references="trade_request(id)"/></column>
+      <column name="branch_code" type="VARCHAR(10)"/>
+      <column name="customer_name" type="VARCHAR(140)"/>
+      <column name="sell_currency" type="VARCHAR(3)"><constraints nullable="false"/></column>
+      <column name="buy_currency" type="VARCHAR(3)"><constraints nullable="false"/></column>
+      <column name="buy_amount" type="${money}"><constraints nullable="false"/></column>
+      <column name="indicative_rate" type="${rate}"/>
+      <column name="interbank_rate" type="${rate}"/>
+      <column name="margin_bps" type="INT"/>
+      <column name="customer_rate" type="${rate}"/>
+      <column name="sell_amount" type="${money}"/>
+      <column name="deal_status" type="VARCHAR(20)"><constraints nullable="false"/></column>
+      <column name="requested_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+      <column name="priced_by" type="VARCHAR(50)"/>
+      <column name="priced_at" type="TIMESTAMP"/>
+      <column name="valid_until" type="TIMESTAMP"/>
+      <column name="decided_by" type="VARCHAR(50)"/>
+      <column name="decided_at" type="TIMESTAMP"/>
+      <column name="deal_comment" type="VARCHAR(1000)"/>
+    </createTable>
+
+    <createTable tableName="fee_schedule">
+      <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="pk_fee_schedule"/></column>
+      <column name="product" type="VARCHAR(30)"><constraints nullable="false"/></column>
+      <column name="route" type="VARCHAR(10)"><constraints nullable="false"/></column>
+      <column name="fee_currency" type="VARCHAR(3)"><constraints nullable="false"/></column>
+      <column name="fixed_amount" type="${money}"><constraints nullable="false"/></column>
+      <column name="percentage" type="DECIMAL(9,6)"><constraints nullable="false"/></column>
+      <column name="min_amount" type="${money}"><constraints nullable="false"/></column>
+      <column name="max_amount" type="${money}"><constraints nullable="false"/></column>
+      <column name="fee_status" type="VARCHAR(20)"><constraints nullable="false"/></column>
+      <column name="replaces_id" type="BIGINT"/>
+      <column name="change_reason" type="VARCHAR(500)"/>
+      <column name="proposed_by" type="VARCHAR(50)"/>
+      <column name="proposed_at" type="TIMESTAMP"/>
+      <column name="decided_by" type="VARCHAR(50)"/>
+      <column name="decided_at" type="TIMESTAMP"/>
+      <column name="decision_comment" type="VARCHAR(500)"/>
+    </createTable>
+
+    <createTable tableName="core_posting">
+      <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="pk_core_posting"/></column>
+      <column name="request_id" type="BIGINT"><constraints nullable="false"/></column>
+      <column name="operation" type="VARCHAR(20)"><constraints nullable="false"/></column>
+      <column name="idempotency_key" type="VARCHAR(80)"><constraints nullable="false"/></column>
+      <column name="account_no" type="VARCHAR(34)"/>
+      <column name="amount" type="${money}"><constraints nullable="false"/></column>
+      <column name="currency" type="VARCHAR(3)"><constraints nullable="false"/></column>
+      <column name="core_ref" type="VARCHAR(40)"/>
+      <column name="posting_status" type="VARCHAR(20)"><constraints nullable="false"/></column>
+      <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+    </createTable>
+    <addUniqueConstraint tableName="core_posting" columnNames="idempotency_key" constraintName="uq_core_posting_key"/>
+
+    <createTable tableName="rail_message">
+      <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="pk_rail_message"/></column>
+      <column name="request_id" type="BIGINT"><constraints nullable="false"/></column>
+      <column name="rail" type="VARCHAR(10)"><constraints nullable="false"/></column>
+      <column name="message_type" type="VARCHAR(30)"><constraints nullable="false"/></column>
+      <column name="direction" type="VARCHAR(10)"><constraints nullable="false"/></column>
+      <column name="payload" type="CLOB"/>
+      <column name="msg_status" type="VARCHAR(20)"/>
+      <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+    </createTable>
+
+    <createTable tableName="document_ref">
+      <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="pk_document_ref"/></column>
+      <column name="request_id" type="BIGINT"><constraints nullable="false"/></column>
+      <column name="file_name" type="VARCHAR(200)"><constraints nullable="false"/></column>
+      <column name="content_type" type="VARCHAR(100)"><constraints nullable="false"/></column>
+      <column name="size_bytes" type="BIGINT"><constraints nullable="false"/></column>
+      <column name="file_content" type="BLOB"/>
+      <column name="uploaded_by" type="VARCHAR(50)"><constraints nullable="false"/></column>
+      <column name="uploaded_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="002-reference-data" author="trade-portal">
+    <!-- Demo users. Password for all: demo (SHA-256). Production signs in through Keycloak + LDAP. -->
+    <insert tableName="app_user"><column name="username" value="bm1"/><column name="display_name" value="Mona Adel (Branch maker)"/><column name="roles" value="BRANCH_MAKER"/><column name="branch_code" value="001"/><column name="password_hash" value="2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea"/></insert>
+    <insert tableName="app_user"><column name="username" value="bc1"/><column name="display_name" value="Karim Fathy (Branch checker)"/><column name="roles" value="BRANCH_CHECKER"/><column name="branch_code" value="001"/><column name="password_hash" value="2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea"/></insert>
+    <insert tableName="app_user"><column name="username" value="bm2"/><column name="display_name" value="Sara Nabil (Branch maker, Alexandria)"/><column name="roles" value="BRANCH_MAKER"/><column name="branch_code" value="002"/><column name="password_hash" value="2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea"/></insert>
+    <insert tableName="app_user"><column name="username" value="om1"/><column name="display_name" value="Omar Hassan (Central ops maker)"/><column name="roles" value="OPS_MAKER"/><column name="password_hash" value="2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea"/></insert>
+    <insert tableName="app_user"><column name="username" value="oc1"/><column name="display_name" value="Laila Samir (Central ops checker)"/><column name="roles" value="OPS_CHECKER"/><column name="password_hash" value="2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea"/></insert>
+    <insert tableName="app_user"><column name="username" value="cm1"/><column name="display_name" value="Youssef Ali (Capital market maker)"/><column name="roles" value="CM_MAKER"/><column name="password_hash" value="2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea"/></insert>
+    <insert tableName="app_user"><column name="username" value="cc1"/><column name="display_name" value="Nour Ibrahim (Capital market checker)"/><column name="roles" value="CM_CHECKER"/><column name="password_hash" value="2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea"/></insert>
+    <insert tableName="app_user"><column name="username" value="fm1"/><column name="display_name" value="Hala Mostafa (Fees maker)"/><column name="roles" value="FEES_MAKER"/><column name="password_hash" value="2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea"/></insert>
+    <insert tableName="app_user"><column name="username" value="fc1"/><column name="display_name" value="Tarek Zaki (Fees checker)"/><column name="roles" value="FEES_CHECKER"/><column name="password_hash" value="2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea"/></insert>
+    <insert tableName="app_user"><column name="username" value="ops2"/><column name="display_name" value="Ahmed Reda (Ops maker and checker)"/><column name="roles" value="OPS_MAKER,OPS_CHECKER"/><column name="password_hash" value="2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea"/></insert>
+
+    <!-- Bank directory: PAPSS participants and Compliance's allowed bank list (illustrative BICs). -->
+    <insert tableName="bank_directory"><column name="bic" value="ECOCNGLA"/><column name="bank_name" value="Ecobank Nigeria"/><column name="country" value="NG"/><column name="region" value="AFRICA"/><column name="papss_participant" valueBoolean="true"/><column name="allowed" valueBoolean="true"/></insert>
+    <insert tableName="bank_directory"><column name="bic" value="GTBINGLA"/><column name="bank_name" value="Guaranty Trust Bank"/><column name="country" value="NG"/><column name="region" value="AFRICA"/><column name="papss_participant" valueBoolean="true"/><column name="allowed" valueBoolean="true"/></insert>
+    <insert tableName="bank_directory"><column name="bic" value="KCBLKENX"/><column name="bank_name" value="KCB Bank Kenya"/><column name="country" value="KE"/><column name="region" value="AFRICA"/><column name="papss_participant" valueBoolean="true"/><column name="allowed" valueBoolean="true"/></insert>
+    <insert tableName="bank_directory"><column name="bic" value="GHCBGHAC"/><column name="bank_name" value="GCB Bank Ghana"/><column name="country" value="GH"/><column name="region" value="AFRICA"/><column name="papss_participant" valueBoolean="true"/><column name="allowed" valueBoolean="true"/></insert>
+    <insert tableName="bank_directory"><column name="bic" value="SBZAZAJJ"/><column name="bank_name" value="Standard Bank South Africa"/><column name="country" value="ZA"/><column name="region" value="AFRICA"/><column name="papss_participant" valueBoolean="false"/><column name="allowed" valueBoolean="true"/></insert>
+    <insert tableName="bank_directory"><column name="bic" value="BCMAMAMC"/><column name="bank_name" value="Attijariwafa Bank"/><column name="country" value="MA"/><column name="region" value="AFRICA"/><column name="papss_participant" valueBoolean="false"/><column name="allowed" valueBoolean="true"/></insert>
+    <insert tableName="bank_directory"><column name="bic" value="DEUTDEFF"/><column name="bank_name" value="Deutsche Bank"/><column name="country" value="DE"/><column name="region" value="EUROPE"/><column name="papss_participant" valueBoolean="false"/><column name="allowed" valueBoolean="true"/></insert>
+    <insert tableName="bank_directory"><column name="bic" value="CHASUS33"/><column name="bank_name" value="JPMorgan Chase"/><column name="country" value="US"/><column name="region" value="AMERICAS"/><column name="papss_participant" valueBoolean="false"/><column name="allowed" valueBoolean="true"/></insert>
+    <insert tableName="bank_directory"><column name="bic" value="BKCHCNBJ"/><column name="bank_name" value="Bank of China"/><column name="country" value="CN"/><column name="region" value="ASIA"/><column name="papss_participant" valueBoolean="false"/><column name="allowed" valueBoolean="true"/></insert>
+    <insert tableName="bank_directory"><column name="bic" value="XBLKXXXX"/><column name="bank_name" value="Example Restricted Bank"/><column name="country" value="XX"/><column name="region" value="OTHER"/><column name="papss_participant" valueBoolean="false"/><column name="allowed" valueBoolean="false"/></insert>
+
+    <!-- Customer accounts (mock Transact). -->
+    <insert tableName="customer_account"><column name="account_no" value="0010012345001"/><column name="customer_name" value="Nile Valley Foods SAE"/><column name="cif" value="100123"/><column name="branch_code" value="001"/><column name="currency" value="EGP"/><column name="balance" valueNumeric="50000000"/><column name="held_amount" valueNumeric="0"/><column name="account_status" value="ACTIVE"/></insert>
+    <insert tableName="customer_account"><column name="account_no" value="0010012345002"/><column name="customer_name" value="Nile Valley Foods SAE"/><column name="cif" value="100123"/><column name="branch_code" value="001"/><column name="currency" value="USD"/><column name="balance" valueNumeric="2500000"/><column name="held_amount" valueNumeric="0"/><column name="account_status" value="ACTIVE"/></insert>
+    <insert tableName="customer_account"><column name="account_no" value="0010067890001"/><column name="customer_name" value="Delta Pharma Trading"/><column name="cif" value="100678"/><column name="branch_code" value="001"/><column name="currency" value="EGP"/><column name="balance" valueNumeric="12000000"/><column name="held_amount" valueNumeric="0"/><column name="account_status" value="ACTIVE"/></insert>
+    <insert tableName="customer_account"><column name="account_no" value="0010067890003"/><column name="customer_name" value="Delta Pharma Trading"/><column name="cif" value="100678"/><column name="branch_code" value="001"/><column name="currency" value="EUR"/><column name="balance" valueNumeric="800000"/><column name="held_amount" valueNumeric="0"/><column name="account_status" value="ACTIVE"/></insert>
+    <insert tableName="customer_account"><column name="account_no" value="0020055500001"/><column name="customer_name" value="Alex Cotton Exporters"/><column name="cif" value="200555"/><column name="branch_code" value="002"/><column name="currency" value="EGP"/><column name="balance" valueNumeric="30000000"/><column name="held_amount" valueNumeric="0"/><column name="account_status" value="ACTIVE"/></insert>
+    <insert tableName="customer_account"><column name="account_no" value="0010099900001"/><column name="customer_name" value="Closed Account Co"/><column name="cif" value="100999"/><column name="branch_code" value="001"/><column name="currency" value="EGP"/><column name="balance" valueNumeric="0"/><column name="held_amount" valueNumeric="0"/><column name="account_status" value="CLOSED"/></insert>
+
+    <!-- Fee schedule (OD-08 placeholders until Finance confirms). -->
+    <insert tableName="fee_schedule"><column name="product" value="OUTWARD_TRANSFER"/><column name="route" value="PAPSS"/><column name="fee_currency" value="EGP"/><column name="fixed_amount" valueNumeric="50"/><column name="percentage" valueNumeric="0.001"/><column name="min_amount" valueNumeric="100"/><column name="max_amount" valueNumeric="1500"/><column name="fee_status" value="ACTIVE"/><column name="proposed_by" value="system"/></insert>
+    <insert tableName="fee_schedule"><column name="product" value="OUTWARD_TRANSFER"/><column name="route" value="SWIFT"/><column name="fee_currency" value="EGP"/><column name="fixed_amount" valueNumeric="150"/><column name="percentage" valueNumeric="0.002"/><column name="min_amount" valueNumeric="300"/><column name="max_amount" valueNumeric="5000"/><column name="fee_status" value="ACTIVE"/><column name="proposed_by" value="system"/></insert>
+    <insert tableName="fee_schedule"><column name="product" value="LC"/><column name="route" value="SWIFT"/><column name="fee_currency" value="EGP"/><column name="fixed_amount" valueNumeric="500"/><column name="percentage" valueNumeric="0.00125"/><column name="min_amount" valueNumeric="1000"/><column name="max_amount" valueNumeric="25000"/><column name="fee_status" value="ACTIVE"/><column name="proposed_by" value="system"/></insert>
+    <insert tableName="fee_schedule"><column name="product" value="LG"/><column name="route" value="SWIFT"/><column name="fee_currency" value="EGP"/><column name="fixed_amount" valueNumeric="300"/><column name="percentage" valueNumeric="0.001"/><column name="min_amount" valueNumeric="750"/><column name="max_amount" valueNumeric="20000"/><column name="fee_status" value="ACTIVE"/><column name="proposed_by" value="system"/></insert>
+    <insert tableName="fee_schedule"><column name="product" value="IDC"/><column name="route" value="PAPSS"/><column name="fee_currency" value="EGP"/><column name="fixed_amount" valueNumeric="200"/><column name="percentage" valueNumeric="0.001"/><column name="min_amount" valueNumeric="400"/><column name="max_amount" valueNumeric="6000"/><column name="fee_status" value="ACTIVE"/><column name="proposed_by" value="system"/></insert>
+    <insert tableName="fee_schedule"><column name="product" value="IDC"/><column name="route" value="SWIFT"/><column name="fee_currency" value="EGP"/><column name="fixed_amount" valueNumeric="250"/><column name="percentage" valueNumeric="0.0015"/><column name="min_amount" valueNumeric="500"/><column name="max_amount" valueNumeric="8000"/><column name="fee_status" value="ACTIVE"/><column name="proposed_by" value="system"/></insert>
+    <insert tableName="fee_schedule"><column name="product" value="FX"/><column name="route" value="NONE"/><column name="fee_currency" value="EGP"/><column name="fixed_amount" valueNumeric="0"/><column name="percentage" valueNumeric="0"/><column name="min_amount" valueNumeric="0"/><column name="max_amount" valueNumeric="0"/><column name="fee_status" value="ACTIVE"/><column name="proposed_by" value="system"/></insert>
+  </changeSet>
+</databaseChangeLog>
