@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-export interface Toast { id: number; text: string; tone: 'good' | 'bad' | 'info'; }
+export interface Toast { id: number; text: string; tone: 'good' | 'warn' | 'bad' | 'info'; }
 
 @Injectable({ providedIn: 'root' })
 export class ToastService {

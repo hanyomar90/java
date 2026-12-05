@@ -1,0 +1,22 @@
+{
+  "name": "GoTandem Trade Portal",
+  "shortName": "GoTandem",
+  "nameAr": "بوابة جو تاندم للتجارة",
+  "shortNameAr": "جو تاندم",
+  "tagline": "Two teams. One direction.",
+  "taglineAr": "فريقان. اتجاه واحد.",
+  "logo": null,
+  "logoOnDark": null,
+  "mark": "/api/branding/assets/mark.svg",
+  "colors": {
+    "navy": "#0E2A3B",
+    "primary": "#1F6F78",
+    "primarySoft": "#E3F0F1",
+    "accent": "#C8963E",
+    "ground": "#F5F1E8"
+  },
+  "fonts": { "latin": "Inter", "arabic": "IBM Plex Sans Arabic" },
+  "digits": "latn",
+  "slipFooter": "GoTandem Technologies · demo licence line printed on customer slips",
+  "smsSender": "GOTANDEM"
+}

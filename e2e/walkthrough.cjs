@@ -47,7 +47,7 @@ async function main() {
   const act = async (label, comment) => {
     if (comment) await page.fill('.action-panel textarea', comment);
     await page.locator('.action-panel .btn', { hasText: label }).first().click();
-    await page.waitForSelector('.toast');
+    await page.waitForSelector('.gt-toast');
     await page.waitForTimeout(600);
   };
   const statusText = async () => (await page.locator('h1 .chip').first().textContent()).trim();
@@ -149,7 +149,7 @@ async function main() {
   await page.waitForSelector('.deal-form');
   await snap('fx-desk-to-price');
   await page.locator('.deal', { hasText: ref2 }).locator('button:has-text("Price deal")').click();
-  await page.waitForSelector('.toast');
+  await page.waitForSelector('.gt-toast');
   await logout();
 
   console.log('   Capital market checker books it');
@@ -158,7 +158,7 @@ async function main() {
   await page.waitForSelector('.deal');
   await snap('fx-desk-to-approve');
   await page.locator('.deal', { hasText: ref2 }).locator('button:has-text("Approve and book")').click();
-  await page.waitForSelector('.toast');
+  await page.waitForSelector('.gt-toast');
   await logout();
 
   console.log('   Central ops checker issues the LC');
@@ -226,7 +226,7 @@ async function main() {
   await page.waitForSelector('.card.demo');
   await page.fill('input[name=sn]', 'Sanction Watch Co');
   await page.click('button:has-text("Receive transfer")');
-  await page.waitForSelector('.toast');
+  await page.waitForSelector('.gt-toast');
   await page.waitForTimeout(500);
   await snap('inward-exceptions');
   await page.locator('.card').first().locator('tr.clickable').first().click();
@@ -254,7 +254,7 @@ async function main() {
   await page.fill('input[name=why]', 'Finance circular 2026/14: new PAPSS minimum');
   await snap('fees-propose');
   await page.click('button:has-text("Send for approval")');
-  await page.waitForSelector('.toast');
+  await page.waitForSelector('.gt-toast');
   await logout();
   await login('fc1');
   await snap('fees-checker-dashboard');
@@ -262,7 +262,7 @@ async function main() {
   await page.waitForSelector('.deal');
   await snap('fees-approve');
   await page.click('button:has-text("Approve")');
-  await page.waitForSelector('.toast');
+  await page.waitForSelector('.gt-toast');
   await logout();
 
   // ---------------------------------------------------------------- 7. Reference and list

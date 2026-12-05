@@ -1,10 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth.service';
 import { ROLE_LABEL } from './core/labels';
 import { Role } from './core/models';
+import { GtButton, GtPageShell, ShellNavItem } from './ds';
 
-interface NavItem { path: string; label: string; icon: string; roles?: Role[]; exact?: boolean; }
+interface NavItem extends ShellNavItem { roles?: Role[]; }
 
 const NAV: NavItem[] = [
   { path: '/', label: 'My work', icon: '◧', exact: true },
@@ -14,35 +15,21 @@ const NAV: NavItem[] = [
   { path: '/fx', label: 'FX desk', icon: '⇄', roles: ['CM_MAKER', 'CM_CHECKER'] },
   { path: '/fees', label: 'Fee schedule', icon: '％', roles: ['FEES_MAKER', 'FEES_CHECKER'] },
   { path: '/reference', label: 'Banks & routing', icon: '⌖' },
+  { path: '/design-system', label: 'Design system', icon: '◈' },
 ];
 
 @Component({
   selector: 'tp-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, GtPageShell, GtButton],
   template: `
-    <div class="layout">
-      <aside class="side">
-        <div class="brand"><span class="logo">TP</span><div><b>Trade Portal</b><small>LC · LG · IDC · FX · Transfers</small></div></div>
-        <nav>
-          @for (n of nav(); track n.path) {
-            <a [routerLink]="n.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!n.exact }">
-              <span class="ico" aria-hidden="true">{{ n.icon }}</span>{{ n.label }}
-            </a>
-          }
-        </nav>
-        <div class="side-foot">Demo environment · rails and core banking are simulated</div>
-      </aside>
-      <div class="main">
-        <header class="top">
-          <div class="who">
-            <b>{{ auth.user()?.displayName }}</b>
-            <span>{{ roles() }}@if (auth.user()?.branchCode) { · Branch {{ auth.user()?.branchCode }} } @else { · Head office }</span>
-          </div>
-          <button class="btn ghost" (click)="auth.logout()">Sign out</button>
-        </header>
-        <main class="content"><router-outlet /></main>
+    <gt-page-shell [nav]="nav()" footNote="Demo environment · rails and core banking are simulated">
+      <div shellUser class="who">
+        <b>{{ auth.user()?.displayName }}</b>
+        <span>{{ roles() }}@if (auth.user()?.branchCode) { · Branch {{ auth.user()?.branchCode }} } @else { · Head office }</span>
       </div>
-    </div>`,
+      <button shellUser gtButton="ghost" (click)="auth.logout()">Sign out</button>
+      <router-outlet />
+    </gt-page-shell>`,
 })
 export class Shell {
   protected auth = inject(AuthService);
