@@ -51,7 +51,7 @@ public class MockCoreBankingAdapter implements CoreBankingAdapter {
                         java.util.function.Consumer<CustomerAccount> change) {
         long seq = CorePosting.count("requestId = ?1 and operation = ?2", requestId, op);
         String key = requestId + ":" + op + ":" + (seq + 1);
-        String ref = "FT" + String.format("%08d", requestId) + op.substring(0, Math.min(3, op.length())) + (seq + 1);
+        String ref = "FT" + String.format("%08d", requestId) + "-" + op + "-" + (seq + 1);
         if (accountNo != null) {
             CustomerAccount a = CustomerAccount.findById(accountNo);
             if (a == null) throw new BusinessException(400, "Account " + accountNo + " was not found in core banking.");

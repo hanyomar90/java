@@ -11,6 +11,9 @@ BM=$(login bm1); BC=$(login bc1); OM=$(login om1); OC=$(login oc1); CM=$(login c
 
 echo "== Outward transfer, PAPSS (NGN to Ecobank Nigeria), EGP account: PAPSS firm quote, no treasury deal"
 ID=$(call $BM POST /api/requests '{"product":"OUTWARD_TRANSFER","debitAccount":"0010012345001","counterpartyName":"Lagos Agro Ltd","counterpartyAccount":"0123456789","counterpartyBankBic":"ECOCNGLA","amount":2500000,"currency":"NGN","details":{"purposeCode":"GDDS","charges":"SHA","remittanceInfo":"INV 2026-881"}}' | jq -r .id)
+printf '%%PDF-1.4\n%% invoice\n%%%%EOF\n' > /tmp/smoke-invoice.pdf
+DOC=$(curl -s -X POST "$B/api/requests/$ID/documents" -H "Authorization: Bearer $BM" -F "file=@/tmp/smoke-invoice.pdf;type=application/pdf" | jq -r .id)
+SIZE=$(curl -s "$B/api/requests/$ID/documents/$DOC" -H "Authorization: Bearer $BM" | wc -c); [ "$SIZE" -gt 10 ] && echo "ok   document stored and read back ($SIZE bytes)" || { echo "FAIL: document"; exit 1; }
 call $BM POST /api/requests/$ID/actions '{"action":"SUBMIT"}' >/dev/null; expect "$(status $BM $ID)" PENDING_BRANCH_CHECKER "submit"
 R=$(call $BM POST /api/requests/$ID/actions '{"action":"APPROVE"}'); echo "     maker approving own request: $(echo $R | jq -r .message)"
 call $BC POST /api/requests/$ID/actions '{"action":"APPROVE"}' >/dev/null; expect "$(status $BC $ID)" PENDING_OPS_MAKER "branch checker"

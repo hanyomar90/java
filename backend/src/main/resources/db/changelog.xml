@@ -11,6 +11,9 @@
 
   <property name="money" value="DECIMAL(19,4)"/>
   <property name="rate" value="DECIMAL(19,8)"/>
+  <!-- Binary documents: PostgreSQL needs BYTEA (its BLOB maps to large-object OIDs); the others use BLOB. -->
+  <property name="binary" value="BYTEA" dbms="postgresql"/>
+  <property name="binary" value="BLOB"/>
 
   <changeSet id="001-schema" author="trade-portal">
     <createTable tableName="app_user">
@@ -177,7 +180,7 @@
       <column name="file_name" type="VARCHAR(200)"><constraints nullable="false"/></column>
       <column name="content_type" type="VARCHAR(100)"><constraints nullable="false"/></column>
       <column name="size_bytes" type="BIGINT"><constraints nullable="false"/></column>
-      <column name="file_content" type="BLOB"/>
+      <column name="file_content" type="${binary}"/>
       <column name="uploaded_by" type="VARCHAR(50)"><constraints nullable="false"/></column>
       <column name="uploaded_at" type="TIMESTAMP"><constraints nullable="false"/></column>
     </createTable>

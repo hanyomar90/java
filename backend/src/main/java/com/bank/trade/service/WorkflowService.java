@@ -367,7 +367,7 @@ public class WorkflowService {
         d.validUntil = d.pricedAt.plus(Duration.ofMinutes(30));
         d.status = DealStatus.PRICED;
         TradeRequest r = TradeRequest.findById(d.requestId);
-        record(r, Action.SYSTEM, r.status, r.status, "FX deal " + d.reference + " priced at " + d.customerRate.stripTrailingZeros().toPlainString() + " by " + user.username());
+        record(r, Action.FX_PRICED, r.status, r.status, "FX deal " + d.reference + " priced at " + d.customerRate.stripTrailingZeros().toPlainString() + " by " + user.username());
         return d;
     }
 
@@ -427,6 +427,7 @@ public class WorkflowService {
         r.counterpartyCountry = upper(in.senderCountry());
         BankDirectory b = r.counterpartyBankBic == null ? null : BankDirectory.findById(r.counterpartyBankBic);
         r.counterpartyBankName = b == null ? null : b.bankName;
+        if (r.counterpartyCountry == null && b != null) r.counterpartyCountry = b.country;
         r.counterpartyAccount = in.beneficiaryAccount();
         r.amount = in.amount();
         r.currency = upper(in.currency()) == null ? "EGP" : upper(in.currency());
@@ -802,7 +803,7 @@ public class WorkflowService {
                 case PENDING_BRANCH_CHECKER -> Role.BRANCH_CHECKER;
                 case PENDING_OPS_MAKER, EXCEPTION -> Role.OPS_MAKER;
                 case PENDING_OPS_CHECKER, INVESTIGATION -> Role.OPS_CHECKER;
-                case PENDING_FX -> action == Action.FX_BOOKED || action == Action.FX_REJECTED ? Role.CM_CHECKER : Role.CM_MAKER;
+                case PENDING_FX -> action == Action.FX_PRICED ? Role.CM_MAKER : Role.CM_CHECKER;
                 default -> null;
             };
             if (r != null && user.has(r)) return r.name();
